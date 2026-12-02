@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لعبة التمويه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* standalone build
+   VOICE: لعبة سهرة جماعية، مرحة وتنافسية
+   IDEA: بطاقة معجم قديم تُقلب أمام الجميع في نفس اللحظة
+   PICTURE: بطاقة الكلمة الكبيرة هي المسرح، وحولها وجوه اللاعبين
+   COLOUR and TYPE: عنابي عميق + عاجي + فيروزي حاد، Reem Kufi للعناوين و Tajawal للنص
+   LAYOUT: عمود واحد بعرض الجوال، شاشة واحدة لكل مرحلة */
+:root{color-scheme:light dark;--bg:light-dark(#6b1730,#2a0a14);--card:light-dark(#fbf6ee,#3b1320);--ink:light-dark(#2a0f18,#f6ebe4);--soft:light-dark(#7a5a63,#c9a9b2);--acc:#16b3a5;--acc2:light-dark(#0e8a7f,#3fd6c7);--line:light-dark(#e6d8cc,#5a2534);--wine:light-dark(#6b1730,#ffd0dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,light-dark(#8a2141,#45122a),var(--bg));color:var(--ink);font:17px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:auto;padding:20px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fbe9ee;margin-bottom:14px}
+header h1{font:700 30px/1.05 "Reem Kufi",sans-serif;margin:0}
+.badge{font-size:14px;background:#0003;border-radius:99px;padding:4px 12px;white-space:nowrap}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 18px 40px -18px #0009}
+h2{font:700 24px/1.2 "Reem Kufi",sans-serif;margin:0 0 6px;text-wrap:balance}
+h3{font:700 18px "Reem Kufi",sans-serif;margin:20px 0 6px}
+p.sub{color:var(--soft);margin:0 0 14px;font-size:15px}
+.word{text-align:center;padding:22px 10px 16px;margin:-4px 0 14px;border-bottom:2px dashed var(--line)}
+.word b{display:block;font:700 clamp(40px,12vw,64px)/1.15 "Reem Kufi",sans-serif;color:var(--wine)}
+.word span{color:var(--soft);font-size:14px}
+label{display:block;font-weight:700;margin:12px 0 6px;font-size:15px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:light-dark(#fff,#2a0d17);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:700 17px Tajawal,sans-serif;min-height:48px;padding:10px 18px;border-radius:14px;border:0;cursor:pointer;background:var(--acc);color:#04201d;transition:transform .12s}
+button:active{transform:scale(.97)}button:disabled{opacity:.55;cursor:default}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.full{width:100%;margin-top:12px}
+.row{display:flex;gap:8px;align-items:center}.row>input{flex:1}
+.games{display:grid;gap:8px;margin-top:8px}
+.game{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:light-dark(#fff,#2a0d17);color:var(--ink);border:2px solid var(--line);text-align:right}
+.game small{color:var(--soft);font-weight:500}
+.code{font:700 34px "Reem Kufi",sans-serif;letter-spacing:4px;color:var(--wine);direction:ltr;text-align:center;margin:4px 0}
+.ppl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.p{display:flex;align-items:center;gap:8px;background:light-dark(#f1e4da,#511b2c);border-radius:99px;padding:5px 14px 5px 6px;font-weight:500;font-size:15px}
+.p i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;font-size:14px}
+.p.done{outline:2px solid var(--acc)}.p.done::after{content:"✓";color:var(--acc2);font-weight:700}
+.p.wait{opacity:.6}
+.opt{display:block;width:100%;text-align:right;background:light-dark(#fff,#2a0d17);color:var(--ink);border:2px solid var(--line);margin-top:10px;font-weight:500;line-height:1.5;padding:14px 16px}
+.opt:hover{border-color:var(--acc)}
+.res{border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}
+.res.true{border-color:var(--acc);background:light-dark(#e6f7f5,#123a37)}
+.res .m{font-weight:700}.res .meta{font-size:14px;color:var(--soft);margin-top:4px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--acc);color:#04201d;margin-inline-start:6px}
+.score{display:grid;gap:8px;margin-top:8px}
+.srow{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.pts{font:700 22px "Reem Kufi",sans-serif;white-space:nowrap}
+.plus{color:var(--acc2);font-size:14px;font-weight:700}
+.tog{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:15px;font-weight:500}
+.tog input{width:22px;height:22px;accent-color:var(--acc)}
+.err{color:#d23b5a;font-weight:700;font-size:14px;min-height:20px;margin-top:6px}
+.center{text-align:center}
+.big{font:700 40px/1.1 "Reem Kufi",sans-serif;color:var(--wine);margin:8px 0}
+.spin{width:38px;height:38px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--acc);margin:16px auto;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(1turn)}}
+.prog{color:#fbe9ee;font-size:14px;text-align:center;margin-top:12px;opacity:.85}
+.fade{animation:f .3s ease}@keyframes f{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.fade,.spin{animation:none}button{transition:none}}
+
+.wa{display:inline-grid;place-items:center;min-height:48px;padding:10px 18px;border-radius:14px;background:#25d366;color:#05301a;font-weight:700;text-decoration:none}
+details{margin-top:14px;font-size:15px}summary{cursor:pointer;font-weight:700;min-height:32px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>لعبة التمويه</h1><span class="badge" id="badge">موّه.. وخلّهم يصدقون</span></header>
+<main id="app" class="card"><div class="center"><div class="spin"></div><p class="sub">جاري التحميل...</p></div></main>
+<div class="prog" id="prog"></div>
+</div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const WORDS_RAW=`
+الحَيْزَبُون|المرأة العجوز
+العَيْطَمُوس|المرأة الجميلة الطويلة
+القَرْطَبُوس|الداهية والأمر العظيم
+العَنْقَفِير|الداهية
+الجَحْمَرِش|العجوز الكبيرة السن
+الطِّرْبَال|البناء العالي أو الصخرة المشرفة
+الدُّعْسُوقة|حشرة صغيرة ملوّنة (الخنفساء المنقّطة)
+السُّرْعُوب|ابن عِرس
+السَّمَيْدَع|السيّد الكريم الشريف
+الجَحْجَاح|السيّد الكريم
+القَمْقَام|السيّد الكثير الخير
+الهِزَبْر|الأسد
+الضَّيْغَم|الأسد
+الدَّلَهْمَس|الأسد
+الدُّرْدُور|موضع في البحر يدور فيه الماء
+الخَيْتَعُور|السراب، وكل ما لا يدوم
+العُلْجُوم|ذكر الضفادع
+الشَّيْهَم|ذكر القنافذ
+السَّلْجَم|اللِّفت
+الكَرْكَدَّن|وحيد القرن
+اليَعْسُوب|أمير النحل
+النِّقْنِق|ذكر النعام
+العِرْزَال|عريشة يتخذها الحارس فوق الشجر
+الزُّرْزُور|طائر صغير من العصافير
+النَّوْفَل|البحر، والرجل الكثير العطاء
+الخُزَعْبِلة|الحديث الباطل المستملح
+الصَّعْفُوق|اللئيم الذي لا أصل له
+الهَيْثَم|فرخ العُقاب
+السِّمْع|ولد الذئب من الضبع
+العِسْبَار|ولد الضبع من الذئب
+الهِجْرِس|ولد الثعلب
+الدَّيْسَم|ولد الدب
+الخِرْنِق|ولد الأرنب
+الحِسْل|ولد الضب
+الهُبَع|فصيل الناقة يولد في الصيف
+الجُؤْذَر|ولد البقرة الوحشية
+اليَعْفُور|ولد الظبية
+الخِشْف|ولد الظبي أول ما يولد
+العَرْفَج|نبات صحراوي من نبات السهل
+الثُّمَام|نبت ضعيف له خوص
+السَّعْدَان|نبت شائك من أفضل مراعي الإبل
+الحَوْذَان|نبت له زهر أصفر طيب الرائحة
+الإِذْخِر|نبات طيب الرائحة
+الغَضَى|شجر صلب الخشب يبقى جمره طويلاً
+الضَّال|السدر البري
+القَرْقَف|الخمر
+الخَنْدَرِيس|الخمر القديمة
+البُلَهْنِيَة|الرخاء وسعة العيش
+الحِنْدِس|الليل الشديد الظلمة
+الغَيْهَب|الظلمة الشديدة
+الدَّيْجُور|الظلام
+الهَزِيع|طائفة من الليل
+الدُّلْجَة|السير من أول الليل
+الهَجِير|نصف النهار عند اشتداد الحر
+الصَّبَا|ريح تهب من المشرق
+الدَّبُور|ريح تهب من المغرب
+النَّكْبَاء|ريح انحرفت فوقعت بين ريحين
+الحَاصِب|ريح تحمل التراب والحصى
+الوَدْق|المطر
+الرِّهْمَة|المطر الضعيف الدائم
+الدِّيمَة|مطر يدوم في سكون
+الجَهَام|السحاب الذي لا ماء فيه
+العَارِض|السحاب المعترض في الأفق
+الآل|السراب في أول النهار
+الفَدْفَد|الأرض المستوية الواسعة
+السَّبْسَب|الأرض القفر البعيدة
+الصَّحْصَح|الأرض المستوية الجرداء
+الحَزْن|ما غلظ من الأرض
+الهِرْكَوْلَة|المرأة الضخمة الحسنة المشية
+الخَرِيدَة|الفتاة الحيية البكر
+الرُّعْبُوبَة|المرأة البيضاء الناعمة
+الخَوْد|الفتاة الشابة الحسنة الخلق
+الأَلْمَعِيّ|الذكي المتوقد
+اللَّوْذَعِيّ|الظريف الذكي الفصيح
+الهِلْبَاجَة|الأحمق الضخم الأكول
+الهَيَّبَان|الجبان
+الضَّوْطَر|الرجل الضخم اللئيم
+الدَّحْدَاح|القصير السمين
+الحَبَنْطَى|القصير العظيم البطن
+الزِّبْرِج|الزينة من وشي أو جوهر
+الدِّمَقْس|الحرير الأبيض
+المِرْط|كساء من صوف أو خز
+الطَّيْلَسَان|كساء يُلبس على الكتف
+الوَصِيد|فناء الدار وعتبة الباب
+القُمْقُم|إناء من نحاس ضيق الرأس
+الصَّحْفَة|إناء كالقصعة المبسوطة
+النِّطْع|بساط من الجلد
+المِجَنّ|الترس
+القَرَبُوس|مقدَّم السرج
+الحِلْس|كساء يوضع على ظهر البعير تحت الرحل
+الحَيْس|تمر يُخلط بسمن وأقط
+الخَزِيرَة|لحم يُقطع صغاراً ويُطبخ ويُذر عليه دقيق
+الوَضِيمَة|طعام المأتم
+الوَكِيرَة|طعام يُصنع عند الفراغ من بناء الدار
+النَّقِيعَة|طعام القادم من السفر
+الخُرْس|طعام الولادة
+الإِعْذَار|طعام الختان
+الضُّبَاح|صوت الثعلب
+الحَمْحَمَة|صوت الفرس دون الصهيل
+البُغَام|صوت الظبية
+اليُعَار|صوت المعز
+الكَشِيش|صوت جلد الأفعى إذا تحركت
+الأَرْقَم|حية فيها سواد وبياض
+الوَرَل|دابة كالضب طويلة الذنب
+الطِّمِرّ|الفرس الجواد
+السَّلْهَب|الفرس الطويل
+الصُّرَد|طائر ضخم الرأس يصطاد العصافير
+الرَّخَم|طائر يأكل الجيف
+الحُرْقُوص|دويبة كالبرغوث
+الجُعَل|دويبة سوداء من الخنافس
+الحُبَاحِب|ذباب يطير بالليل كأنه شرارة
+البُرَحَاء|شدة الأذى والحمى
+الرُّعَاف|الدم يسيل من الأنف
+الشَّقِيقَة|صداع في نصف الرأس
+اللُّغُوب|التعب والإعياء
+الوَصَب|المرض والوجع الدائم
+الدَّأَلَان|مشية فيها نشاط وسرعة
+الخَيْزَلَى|مشية فيها تثاقل وتبختر
+الدَّرَجَان|مشية الصبي الصغير
+الكَمَد|الحزن المكتوم
+الجَوَى|شدة الوجد من عشق أو حزن
+الصَّبَابَة|رقة الشوق وحرارته
+الكَلَف|الولع بالشيء
+الجَذَل|الفرح
+الأَشَر|البطر وكفر النعمة
+`;
+{
+const BANK=WORDS_RAW.trim().split('\n').map(l=>l.split('|').map(x=>x.trim()));
+const COLORS=["#c0392b","#16a085","#8e44ad","#d35400","#2c7fb8","#7f8c3a","#c2185b","#00838f","#6d4c41","#5e35b1","#e67e22","#2e7d32"];
+const MAXF=70,PFX='tamweeh-v1-';
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=n=>Array.from({length:n},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const norm=s=>String(s).replace(/[ً-ْـ\s.،,()]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/^ال/,'');
+const parseCustom=t=>String(t||'').split('\n').map(l=>l.split(/[=|:]/)).filter(x=>x.length>=2&&x[0].trim()&&x.slice(1).join('').trim()).map(x=>[x[0].trim().slice(0,30),x.slice(1).join(' ').trim().slice(0,MAXF)]);
+
+const me={pid:ls.get('tm-pid',null)||rnd(10),name:ls.get('tm-name','')};ls.set('tm-pid',me.pid);
+let pendingHost=false,R=null,code=null,peers=[],host=null,lastKey='',errMsg='',status='';
+const colorOf=pid=>{let h=0;for(const c of String(pid))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
+const av=(pid,name)=>`<i style="background:${colorOf(pid)}">${esc((name||'؟').trim().charAt(0))}</i>`;
+const hashCode=()=>{const h=location.hash.replace('#','').toLowerCase();return /^[a-z0-9]{4}$/.test(h)?h:''};
+
+/* ---------- network: host device is the server (PeerJS / WebRTC) ---------- */
+function hostNet(c,onReady,onFail){
+  let peer,conns={},pres={},tries=0;
+  const snap=()=>Object.entries(pres).map(([pe,pr])=>({peer:pe,presence:pr}));
+  const api={subs:[],presence(p){pres._host={...(pres._host||{}),...p};api.flush();return Promise.resolve()},
+    flush(){const ps=snap();peers=ps;const msg={t:'peers',peers:ps};for(const k in conns){try{conns[k].send(msg)}catch(e){}}api.subs.forEach(f=>f())},
+    leave(){try{peer&&peer.destroy()}catch(e){}}};
+  const open=()=>{
+    peer=new Peer(PFX+c);
+    peer.on('open',()=>{status='';onReady(api)});
+    peer.on('connection',conn=>{
+      conn.on('open',()=>{conns[conn.peer]=conn;try{conn.send({t:'peers',peers:snap()})}catch(e){}});
+      conn.on('data',m=>{if(m&&m.t==='p'&&m.p&&typeof m.p==='object'){const p=m.p;pres[conn.peer]={pid:String(p.pid||'').slice(0,20),n:String(p.n||'').slice(0,16),fr:p.fr,f:p.f?String(p.f).slice(0,MAXF):undefined,vr:p.vr,v:p.v};api.flush()}});
+      const gone=()=>{delete conns[conn.peer];delete pres[conn.peer];api.flush()};
+      conn.on('close',gone);conn.on('error',gone);
+    });
+    peer.on('error',e=>{
+      if(e.type==='unavailable-id'&&tries<6){tries++;status='نجهز الغرفة...';render();try{peer.destroy()}catch(x){}setTimeout(open,2500);return}
+      if(e.type==='peer-unavailable')return;
+      onFail(e.type==='unavailable-id'?'الرمز مستخدم، جرّب غرفة جديدة':'تعذّر الاتصال بالإنترنت أو بالخادم، جرّب مرة ثانية');
+    });
+    peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  };
+  open();
+}
+function playerNet(c,onReady,onFail){
+  let peer,conn,mine={},ready=false,closed=false,fails=0;
+  const api={subs:[],presence(p){mine={...mine,...p};if(conn&&conn.open)try{conn.send({t:'p',p:mine})}catch(e){}return Promise.resolve()},
+    leave(){closed=true;try{peer&&peer.destroy()}catch(e){}}};
+  const connect=()=>{
+    if(closed)return;
+    conn=peer.connect(PFX+c,{reliable:true});
+    conn.on('open',()=>{fails=0;status='';conn.send({t:'p',p:mine});if(!ready){ready=true;onReady(api)}else render()});
+    conn.on('data',m=>{if(m&&m.t==='peers'&&Array.isArray(m.peers)){peers=m.peers;api.subs.forEach(f=>f())}});
+    conn.on('close',()=>{if(closed)return;status='انقطع الاتصال بالمضيف، نحاول نرجع...';render();setTimeout(connect,3000)});
+  };
+  peer=new Peer();
+  peer.on('open',connect);
+  peer.on('error',e=>{
+    if(e.type==='peer-unavailable'){fails++;if(!ready&&fails>=3){closed=true;try{peer.destroy()}catch(x){}onFail('ما لقينا غرفة بهالرمز. تأكد من الرمز وإن المضيف فاتح الصفحة');return}
+      status='المضيف مو متصل، نحاول مرة ثانية...';render();setTimeout(connect,3000);return}
+    if(!ready){closed=true;onFail('تعذّر الاتصال، تأكد من الإنترنت وجرّب مرة ثانية')}
+  });
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+}
+
+/* ---------- presence helpers ---------- */
+const players=()=>{const m={};for(const p of peers){const s=p.presence||{};if(s.pid&&typeof s.pid==='string'&&!m[s.pid])m[s.pid]={pid:s.pid,n:String(s.n||'').slice(0,16),s}}return m};
+const G=()=>host?host.g:((peers.find(p=>p.presence&&p.presence.h===1)||{}).presence||{}).g||null;
+const setP=patch=>R&&R.presence(patch);
+
+/* ---------- views ---------- */
+function paint(key,html,live,prog='',binder){
+  if(key!==lastKey){lastKey=key;app.classList.remove('fade');void app.offsetWidth;app.classList.add('fade');app.innerHTML=html;if(binder)binder()}
+  const l=$('#live');if(l&&live!=null)l.innerHTML=live;
+  $('#prog').textContent=status||'';$('#badge').textContent=code?'غرفة '+code.toUpperCase():'موّه.. وخلّهم يصدقون';
+  if(prog&&!status)$('#prog').textContent=prog;
+}
+function render(){
+  if(typeof Peer==='undefined')return paint('nolib',`<h2>ما قدرنا نحمّل اللعبة</h2><p class="sub">تأكد من اتصال الإنترنت وحدّث الصفحة.</p>`,null);
+  if(!R&&code)return paint('connecting',`<div class="center"><div class="spin"></div><h2>${pendingHost?'نجهز غرفتك':'ندخلك الغرفة'}...</h2><button class="ghost full" id="lv">إلغاء</button></div>`,null);
+  if(!R)return viewHome();
+  const g=G();
+  if(!g)return paint('nohost',`<div class="center"><div class="spin"></div><h2>نتصل بالمضيف...</h2><p class="sub">إذا طوّل، تأكد إن المضيف فاتح الصفحة.</p><button class="ghost full" id="lv">رجوع</button></div>`,null);
+  ({l:viewLobby,w:viewWrite,v:viewVote,r:viewReveal,f:viewFinal}[g.ph]||viewLobby)(g);
+}
+function viewHome(){
+  const mine=ls.get('tm-host',null);const hc=hashCode();
+  const asMine=!!(hc&&mine&&mine.code===hc&&Date.now()-mine.t<4*3600e3);
+  const resume=mine&&mine.code&&Date.now()-mine.t<4*3600e3&&!hc?`<button class="ghost full" id="rs" data-c="${esc(mine.code)}">كمّل لعبتك (غرفة ${esc(mine.code.toUpperCase())})</button>`:'';
+  paint('home'+hc,`<h2>${hc?'انعزمت على غرفة '+esc(hc.toUpperCase()):'أهلاً! وش اسمك؟'}</h2>
+  <p class="sub">${hc?'اكتب اسمك وادخل.':'كل لاعب يفتح الرابط من جواله. واحد ينشئ غرفة ويرسل رابط الدعوة للباقين.'}</p>
+  <label for="nm">اسمك في اللعبة</label><input id="nm" maxlength="16" placeholder="مثلاً: نورة" value="${esc(me.name)}">
+  <div class="err" id="err">${esc(errMsg)}</div>
+  ${hc?`<button class="full" id="jh">${asMine?'كمّل لعبتك كمضيف':'ادخل الغرفة'}</button>`:`<button class="full" id="mk">أنشئ غرفة جديدة</button>${resume}
+  <label for="cd">عندك رمز غرفة؟</label><div class="row"><input id="cd" maxlength="4" dir="ltr" placeholder="abcd"><button id="jn">انضم</button></div>`}`,null,'',()=>{
+    const nameOk=()=>{const v=$('#nm').value.trim();if(!v){$('#err').textContent='اكتب اسمك أول';$('#nm').focus();return false}me.name=v;ls.set('tm-name',v);return true};
+    const b=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
+    b('mk',()=>{if(nameOk())enter(rnd(4),true)});
+    b('jh',()=>{if(nameOk())enter(hc,asMine,asMine)});
+    b('jn',()=>{const c=$('#cd').value.trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(c)){$('#err').textContent='الرمز ٤ حروف أو أرقام';return}if(nameOk())enter(c,false)});
+    b('rs',()=>{if(nameOk())enter($('#rs').dataset.c,true,true)});
+  });
+}
+function plist(g,doneFn){
+  const pl=players();const ids=g&&g.pl?g.pl:Object.keys(pl);
+  return `<div class="ppl">${ids.map(id=>{const p=pl[id];const n=p?p.n:(g&&g.nm&&g.nm[id])||'؟';const cls=!p?'wait':doneFn&&doneFn(p)?'done':'';return `<span class="p ${cls}">${av(id,n)}${esc(n)}${id===me.pid?' (أنت)':''}</span>`}).join('')}</div>`;
+}
+const inviteUrl=()=>location.href.split('#')[0]+'#'+code;
+function viewLobby(g){
+  const n=Object.keys(players()).length;
+  paint('lobby'+(!!host),`<h2>${host?'غرفتك جاهزة':'دخلت الغرفة'}</h2>
+  <p class="sub">${host?'أرسل رابط الدعوة لأصحابك، أو خلهم يكتبون الرمز:':'بانتظار المضيف يبدأ اللعبة...'}</p>
+  <div class="code">${esc(code.toUpperCase())}</div>
+  ${host?`<div class="row"><button class="ghost" id="cp" style="flex:1">انسخ رابط الدعوة</button><a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('تعال العب معنا لعبة التمويه: '+inviteUrl())}">واتساب</a></div>`:''}
+  <h3>اللاعبين</h3><div id="live"></div>
+  ${host?`<label for="rn">عدد الكلمات</label><select id="rn">${[3,5,7,10,15].map(x=>`<option ${x==host.cfg.rounds?'selected':''}>${x}</option>`).join('')}</select>
+  <label class="tog"><input type="checkbox" id="bn" ${host.cfg.bonus?'checked':''}> نقطة لمن يختار المعنى الصحيح</label>
+  <details><summary>أضف كلماتك الخاصة</summary><p class="sub" style="margin:6px 0">كل سطر: الكلمة = معناها الصحيح</p>
+  <textarea id="cw" placeholder="شتلة = نبتة صغيرة تُنقل وتُزرع">${esc(host.cfg.custom||'')}</textarea>
+  <label class="tog"><input type="checkbox" id="ob" ${host.cfg.onlyMine?'checked':''}> استخدم كلماتي فقط</label></details>
+  <div class="err" id="err"></div><button class="full" id="st">ابدأ اللعبة</button>`:''}
+  <button class="ghost full" id="lv">طلع من الغرفة</button>`,plist(null)+(n<3?`<p class="sub" style="margin-top:10px">تحتاجون ٣ لاعبين على الأقل.</p>`:''));
+}
+function viewWrite(g){
+  const mine=players()[me.pid];const inRound=g.pl.includes(me.pid);
+  const done=s=>s.s.fr===g.rid&&s.s.f;const sent=mine&&done(mine);
+  const head=`<div class="word"><span>الكلمة</span><b>${esc(g.w)}</b><span>وش معناها؟ موّه!</span></div>`;
+  const hostBar=host?`<div class="err" id="err"></div><button class="ghost full" id="fv">ابدأ التصويت بدون المتأخرين</button><button class="ghost full" id="sk">غيّر الكلمة (أحد يعرفها)</button>`:'';
+  const prog=`الكلمة ${g.rn} من ${g.tot}`;
+  if(!inRound)return paint('w-out'+g.rid,`${head}<p class="sub center">دخلت في نص الجولة، تشارك من الكلمة الجاية.</p><div id="live"></div>${hostBar}`,plist(g,done),prog);
+  if(sent)return paint('w-sent'+g.rid,`${head}<div class="center"><h2>تمّ تمويهك ✓</h2><p class="sub">بانتظار الباقين يكتبون...</p></div><div id="live"></div>${hostBar}`,plist(g,done),prog);
+  paint('w'+g.rid,`${head}<label for="fk">اكتب معنى مزيّف ومقنع</label>
+  <textarea id="fk" maxlength="${MAXF}" placeholder="اكتب تعريفاً يشبه تعريفات المعاجم..."></textarea>
+  <div class="err" id="err2"></div><button class="full" id="ok">اعتمد تمويهي</button>
+  <p class="sub" style="margin-top:10px">لو تعرف المعنى الحقيقي، موّه برضه ولا تكشفه.</p><div id="live"></div>${hostBar}`,plist(g,done),prog);
+}
+function viewVote(g){
+  const mine=players()[me.pid];const inRound=g.pl.includes(me.pid);
+  const done=s=>s.s.vr===g.rid;const voted=mine&&done(mine);
+  const myF=mine&&mine.s.fr===g.rid?norm(mine.s.f||''):'';
+  const head=`<div class="word"><span>الكلمة</span><b>${esc(g.w)}</b><span>أي واحد هو المعنى الصحيح؟</span></div>`;
+  const hostBar=host?`<button class="ghost full" id="fr">اكشف النتيجة بدون المتأخرين</button>`:'';
+  const prog=`الكلمة ${g.rn} من ${g.tot}`;
+  if(!inRound||voted)return paint('v-wait'+g.rid+voted,`${head}<div class="center"><h2>${voted?'تمّ تصويتك ✓':'تتفرج هالجولة'}</h2><p class="sub">بانتظار الباقين يصوتون...</p></div><div id="live"></div>${hostBar}`,plist(g,done),prog);
+  let skipped=false;
+  paint('v'+g.rid,`${head}${g.o.map((t,i)=>{if(!skipped&&myF&&norm(t)===myF){skipped=true;return ''}return `<button class="opt" data-i="${i}">${esc(t)}</button>`}).join('')}
+  <p class="sub" style="margin-top:12px">تمويهك مخفي عنك.</p><div id="live"></div>${hostBar}`,plist(g,done),prog);
+}
+function board(g,showGain){
+  const rows=Object.keys(g.sc||{}).map(id=>[id,g.sc[id]]).sort((a,b)=>b[1]-a[1]);const max=Math.max(1,...rows.map(r=>r[1]));
+  return `<div class="score">${rows.map(([id,s],k)=>`<div class="srow"><b>${k+1}</b><div><div>${esc(g.nm[id]||'؟')}${id===me.pid?' (أنت)':''} ${showGain&&g.gn&&g.gn[id]?`<span class="plus">+${+g.gn[id]}</span>`:''}</div><div class="bar"><i style="width:${(+s||0)/max*100}%"></i></div></div><span class="pts">${+s||0}</span></div>`).join('')}</div>`;
+}
+function viewReveal(g){
+  const items=g.o.map((t,i)=>({t,i,by:g.ob[i],vs:g.vt[i]||[]})).sort((a,b)=>(a.i===g.ti?-1:0)-(b.i===g.ti?-1:0)||b.vs.length-a.vs.length);
+  const last=g.rn>=g.tot;
+  paint('r'+g.rid,`<div class="word"><span>الكلمة</span><b>${esc(g.w)}</b></div>
+  ${items.map(o=>`<div class="res ${o.i===g.ti?'true':''}"><div class="m">${esc(o.t)}${o.i===g.ti?'<span class="tag">المعنى الصحيح</span>':''}</div>
+  <div class="meta">${o.i===g.ti?'':`تمويه <b>${esc(g.nm[o.by]||'؟')}</b> · `}${o.vs.length?'اختاره: '+o.vs.map(v=>esc(g.nm[v]||'؟')).join('، '):'ما اختاره أحد'}</div></div>`).join('')}
+  <h3>النقاط</h3>${board(g,true)}
+  ${host?`<button class="full" id="nx">${last?'النتيجة النهائية':'الكلمة التالية'}</button>`:`<p class="sub center" style="margin-top:14px">المضيف ينقلكم للكلمة الجاية...</p>`}`,null,`الكلمة ${g.rn} من ${g.tot}`);
+}
+function viewFinal(g){
+  const rows=Object.entries(g.sc).sort((a,b)=>b[1]-a[1]);const top=rows.length?rows[0][1]:0;
+  const win=rows.filter(r=>r[1]===top).map(r=>esc(g.nm[r[0]]||'؟'));
+  paint('f'+g.rid,`<div class="center"><p class="sub">${win.length>1?'تعادل بين':'ملك التمويه'}</p><div class="big">${win.join(' و ')}</div><p class="sub">${+top||0} نقطة</p></div>
+  ${board(g,false)}${host?`<button class="full" id="ag">لعبة جديدة بنفس الغرفة</button>`:`<p class="sub center" style="margin-top:14px">انتهت اللعبة! المضيف يقدر يبدأ لعبة جديدة.</p>`}
+  <button class="ghost full" id="lv">طلع من الغرفة</button>`,null,'انتهت اللعبة');
+}
+
+/* ---------- events (delegated) ---------- */
+app.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const id=t.id;
+  if(id==='lv')return leave();
+  if(id==='ok'){
+    const v=$('#fk').value.trim().slice(0,MAXF);const g=G();
+    if(v.length<3){$('#err2').textContent='اكتب شيء أطول شوي';return}
+    if(host&&norm(v)===norm(host.secret.m)){$('#err2').textContent='هذا المعنى الصحيح نفسه! اكتب تمويه';return}
+    setP({fr:g.rid,f:v});return;
+  }
+  if(t.classList.contains('opt')){const g=G();app.querySelectorAll('.opt').forEach(b=>b.disabled=true);setP({vr:g.rid,v:+t.dataset.i});return}
+  if(!host)return;
+  if(id==='cp'){const u=inviteUrl();const done=()=>{t.textContent='تم النسخ ✓';setTimeout(()=>t.textContent='انسخ رابط الدعوة',1800)};
+    if(navigator.clipboard)navigator.clipboard.writeText(u).then(done,()=>prompt('انسخ الرابط:',u));else prompt('انسخ الرابط:',u)}
+  if(id==='st')host.start();
+  if(id==='fv')host.toVote();
+  if(id==='sk')host.newWord(true);
+  if(id==='fr')host.reveal();
+  if(id==='nx')host.next();
+  if(id==='ag')host.reset();
+});
+app.addEventListener('change',e=>{if(!host)return;const t=e.target;
+  if(t.id==='rn')host.cfg.rounds=+t.value;if(t.id==='bn')host.cfg.bonus=t.checked;if(t.id==='ob')host.cfg.onlyMine=t.checked;ls.set('tm-cfg',host.cfg)});
+app.addEventListener('input',e=>{if(host&&e.target.id==='cw'){host.cfg.custom=e.target.value;ls.set('tm-cfg',host.cfg)}});
+
+/* ---------- host game logic ---------- */
+function makeHost(resume){
+  const saved=resume?ls.get('tm-host',null):null;
+  const H={cfg:{rounds:5,bonus:true,custom:'',onlyMine:false,...ls.get('tm-cfg',{})},used:ls.get('tm-used',[]),
+    g:saved&&saved.g?saved.g:{ph:'l',rid:'',sc:{},nm:{}},secret:saved&&saved.secret?saved.secret:{}};
+  H.push=()=>{setP({h:1,g:H.g});ls.set('tm-host',{code,g:H.g,secret:H.secret,t:Date.now()});render()};
+  H.err=m=>{const e=$('#err');if(e)e.textContent=m};
+  H.pickWord=()=>{
+    const custom=parseCustom(H.cfg.custom);const usedN=new Set(H.used.map(norm));
+    const pool=H.cfg.onlyMine&&custom.length?custom:custom.concat(BANK);
+    let left=pool.filter(w=>!usedN.has(norm(w[0])));
+    if(!left.length){H.used=H.used.filter(u=>!pool.some(w=>norm(w[0])===norm(u)));left=pool}
+    const fresh=custom.filter(w=>!usedN.has(norm(w[0])));
+    return shuf(fresh.length?fresh:left)[0];
+  };
+  H.newWord=skip=>{
+    const [w,m]=H.pickWord();
+    H.used.push(w);H.used=H.used.slice(-400);ls.set('tm-used',H.used);
+    const pl=players();const ids=Object.keys(pl);
+    for(const id of ids){H.g.nm[id]=pl[id].n;if(H.g.sc[id]==null)H.g.sc[id]=0}
+    H.secret={m};
+    H.g={ph:'w',rid:rnd(6),rn:skip?H.g.rn:(H.g.rn||0)+1,tot:H.cfg.rounds,w,pl:ids,sc:H.g.sc,nm:H.g.nm,bonus:H.cfg.bonus};
+    H.push();
+  };
+  H.start=()=>{if(Object.keys(players()).length<3)return H.err('تحتاجون ٣ لاعبين على الأقل');
+    if(H.cfg.onlyMine&&!parseCustom(H.cfg.custom).length)return H.err('ما أضفت كلمات خاصة');
+    H.g={ph:'l',rid:'',sc:{},nm:{},rn:0};H.newWord(false)};
+  H.toVote=()=>{
+    if(H.g.ph!=='w')return;const pl=players();const f=[],by=[];
+    for(const id of H.g.pl){const p=pl[id];if(p&&p.s.fr===H.g.rid&&p.s.f){f.push(String(p.s.f).slice(0,MAXF));by.push(id)}}
+    if(f.length<2)return H.err('لازم اثنين على الأقل يكتبون تمويه');
+    const order=shuf([...f.map((t,k)=>({t,by:by[k]})),{t:H.secret.m,by:''}]);
+    H.secret.ob=order.map(o=>o.by);H.secret.ti=order.findIndex(o=>o.by==='');
+    H.g={...H.g,ph:'v',o:order.map(o=>o.t),pl:H.g.pl.filter(id=>by.includes(id))};H.push();
+  };
+  H.reveal=()=>{
+    if(H.g.ph!=='v')return;const pl=players();const vt=H.g.o.map(()=>[]);const gn={};
+    for(const id of H.g.pl){const p=pl[id];if(!p||p.s.vr!==H.g.rid)continue;const i=+p.s.v;if(!(i>=0&&i<H.g.o.length))continue;
+      const author=H.secret.ob[i];if(author===id)continue;vt[i].push(id);
+      if(i===H.secret.ti){if(H.g.bonus)gn[id]=(gn[id]||0)+1}else gn[author]=(gn[author]||0)+1}
+    const sc={...H.g.sc};for(const id in gn)sc[id]=(sc[id]||0)+gn[id];
+    H.g={...H.g,ph:'r',ti:H.secret.ti,ob:H.secret.ob,vt,gn,sc};H.push();
+  };
+  H.next=()=>{if(H.g.rn>=H.g.tot){H.g={...H.g,ph:'f'};H.push()}else H.newWord(false)};
+  H.reset=()=>{H.g={ph:'l',rid:'',sc:{},nm:{}};H.push()};
+  H.auto=()=>{const pl=players();const g=H.g;
+    if(g.ph==='w'&&g.pl.length&&g.pl.every(id=>pl[id]&&pl[id].s.fr===g.rid&&pl[id].s.f))H.toVote();
+    else if(g.ph==='v'&&g.pl.length&&g.pl.every(id=>pl[id]&&pl[id].s.vr===g.rid))H.reveal();};
+  return H;
+}
+
+/* ---------- enter / leave ---------- */
+function enter(c,asHost,resume){
+  errMsg='';status='نتصل...';code=c;lastKey='';
+  pendingHost=asHost;render();
+  const fail=m=>{if(code!==c)return;errMsg=m;R=null;host=null;code=null;status='';lastKey='';render()};
+  const ready=api=>{
+    if(code!==c){api.leave();return}
+    R=api;status='';ls.set('tm-last',c);
+    if(location.hash!=='#'+c)history.replaceState(null,'','#'+c);
+    host=asHost?makeHost(resume):null;
+    api.subs.push(()=>{if(host)host.auto();render()});
+    R.presence({pid:me.pid,n:me.name});
+    if(host)host.push();else render();
+  };
+  (asHost?hostNet:playerNet)(c,ready,fail);
+}
+function leave(){
+  if(R)R.leave();if(host)ls.set('tm-host',null);
+  R=null;host=null;code=null;peers=[];status='';lastKey='';
+  history.replaceState(null,'',location.href.split('#')[0]);render();
+}
+window.addEventListener('beforeunload',e=>{if(host&&host.g.ph!=='l'){e.preventDefault();e.returnValue=''}});
+render();
+}
+
+</script>
+</body>
+</html>
